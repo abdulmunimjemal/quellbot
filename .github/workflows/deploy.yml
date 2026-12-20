@@ -132,7 +132,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$FLY_APP" || { echo "::error::set the DEPLOY_FLY_APP repository variable"; exit 1; }
-          count=$(flyctl machines list --app "$FLY_APP" --json | jq '[.[] | select(.state != "destroyed" and .state != "destroying")] | length')
+          count=$(flyctl machines list --app "$FLY_APP" --json | jq '[.[] | select((.state // .State) != "destroyed" and (.state // .State) != "destroying")] | length')
           if [ "$count" -gt 1 ]; then
             echo "::error::$FLY_APP has $count machines and quellbot supports one. Run: fly scale count 1 -a $FLY_APP"; exit 1
           fi
