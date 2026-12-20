@@ -69,6 +69,8 @@ test('setup: writes a private .env with fresh secrets, and prints none of them',
   assert.ok(!r.out.includes(value(env, 'SECRET_KEY')), 'the key is not printed');
   assert.ok(!r.out.includes(value(env, 'POSTGRES_PASSWORD')), 'nor the password');
   assert.match(r.out, /APP_VERSION=v\d+\.\d+\.\d+ docker compose up -d --build/);
+  assert.equal(value(env, 'DOMAIN'), 'quellbot.example.org', 'the name Caddy gets a certificate for');
+  assert.match(r.out, /APP_VERSION=v\d+\.\d+\.\d+ docker compose --profile https up -d --build/);
   assert.deepEqual(
     readdirSync(c.dir).filter((f) => f.startsWith('.env')),
     ['.env'],
@@ -122,9 +124,21 @@ test('setup: on ARM it builds the sandbox image only when none is published for 
   assert.equal(value(now.env(), 'SANDBOX_IMAGE'), '');
 });
 
+test('setup: an address with a port is for a proxy of your own, so Caddy is not offered', (t) => {
+  const c = checkout(t);
+  const r = c.run('https://quellbot.example.org:8443');
+  assert.equal(r.code, 0, r.out);
+  assert.equal(value(c.env(), 'PUBLIC_URL'), 'https://quellbot.example.org:8443');
+  assert.equal(value(c.env(), 'DOMAIN'), '');
+  assert.doesNotMatch(r.out, /--profile https/);
+});
+
 test('setup: without an address it says how to get one', (t) => {
   const c = checkout(t);
-  assert.match(c.run().out, /Give this machine a public https address/);
+  const r = c.run();
+  assert.match(r.out, /Give this machine a public https address/);
+  assert.doesNotMatch(r.out, /--profile https/);
+  assert.equal(value(c.env(), 'DOMAIN'), '');
   assert.equal(value(c.env(), 'PUBLIC_URL'), 'https://quellbot.example.com', 'the example stays, for you to replace');
 });
 

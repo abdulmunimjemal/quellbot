@@ -25,6 +25,10 @@ if [ -n "$PUBLIC_URL" ]; then
   [[ "$PUBLIC_URL" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] ||
     fail "'$PUBLIC_URL' is not an address like https://quellbot.example.org (https, no path)."
 fi
+# The name Caddy gets a certificate for. Caddy serves port 443 only, so an
+# address with a port of its own belongs to another proxy.
+DOMAIN=
+[[ "$PUBLIC_URL" =~ :[0-9]+$ ]] || DOMAIN="${PUBLIC_URL#https://}"
 
 # 1. Nothing is written until every check has passed.
 if [ -e .env ] || [ -L .env ]; then
@@ -67,6 +71,7 @@ while IFS= read -r line || [ -n "$line" ]; do
     SECRET_KEY=) line="SECRET_KEY=$SECRET_KEY" FILLED="${FILLED}SECRET_KEY " ;;
     POSTGRES_PASSWORD=) line="POSTGRES_PASSWORD=$POSTGRES_PASSWORD" FILLED="${FILLED}POSTGRES_PASSWORD " ;;
     PUBLIC_URL=*) [ -z "$PUBLIC_URL" ] || line="PUBLIC_URL=$PUBLIC_URL" ;;
+    "# DOMAIN="*) [ -z "$DOMAIN" ] || line="DOMAIN=$DOMAIN" ;;
   esac
   printf '%s\n' "$line"
 done <"$TEMPLATE" >"$TMP"
@@ -109,7 +114,14 @@ if [ -n "$BUILD_IMAGE" ]; then
 else
   step "Fetch the sandbox image:" "docker pull $IMAGE:$VERSION"
 fi
-step "Start quellbot:" "APP_VERSION=$VERSION docker compose up -d --build"
+if [ -n "$DOMAIN" ]; then
+  step "Point the DNS of $DOMAIN at this machine, open ports 80 and 443, and start quellbot with a certificate:" \
+    "APP_VERSION=$VERSION docker compose --profile https up -d --build" \
+    "Or, behind a proxy of your own:" \
+    "APP_VERSION=$VERSION docker compose up -d --build"
+else
+  step "Start quellbot:" "APP_VERSION=$VERSION docker compose up -d --build"
+fi
 step "Open ${PUBLIC_URL:-your PUBLIC_URL} and create the GitHub App."
 echo
 echo "The guide, from here on: https://quellbot.dev/docs/start/quickstart"
