@@ -46,11 +46,6 @@ comment, a review or a pull request, and a person decides what to do with it.
 | Open Code Review 1.3.1 | 25.1% | 33.9% | 20.0% | 200 |
 | Claude Code 2.1.169 | 11.6% | 7.2% | 28.9% | 200 |
 
-quellbot ran on a sample of 20 pull requests with our own judge, and the other
-two are Alibaba's published results on all 200, so read this as a guide and not
-a ranking. AACR-Bench has since moved to v2.1.
-[The method and every run](docs/understand/benchmark.md).
-
 > [!NOTE]
 > quellbot is free and open source. There is no paid plan and no payment code:
 > you pay only your own model and cloud bills. It is young and not yet at version 1.0, so expect changes. Read [the known limitations](SECURITY.md#known-limitations)
