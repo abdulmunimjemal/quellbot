@@ -10,7 +10,7 @@
 // - A wide diagram shrank until nobody could read it. Here it stops shrinking,
 //   scrolls sideways inside its frame, and opens larger on request.
 // - The plugin loads all of Mermaid on every page, with or without a diagram.
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useData } from 'vitepress';
 
 const props = defineProps<{ id: string; graph: string; class?: string }>();
@@ -18,6 +18,9 @@ const props = defineProps<{ id: string; graph: string; class?: string }>();
 const FONT_WAIT_MS = 2500;
 const { isDark } = useData();
 const svg = ref('');
+const drawnId = ref('');
+/** The enlarged copy, with ids of its own. */
+const svgLarge = computed(() => svg.value.replaceAll(drawnId.value, `${drawnId.value}-large`));
 const width = ref(0);
 const failed = ref(false);
 const large = ref(false);
@@ -44,9 +47,11 @@ async function draw(): Promise<void> {
     if (gone || mine !== draws) return;
     width.value = Math.ceil(Number(/viewBox="[-\d.]+ [-\d.]+ ([\d.]+)/.exec(out.svg)?.[1] ?? 0));
     svg.value = out.svg;
+    drawnId.value = `${props.id}-${mine}`;
     failed.value = false;
   } catch {
-    if (!gone && mine === draws) failed.value = true;
+    // A diagram already on the page is better than its source.
+    if (!gone && mine === draws && !svg.value) failed.value = true;
   }
 }
 
@@ -72,7 +77,7 @@ onBeforeUnmount(() => {
     </template>
     <dialog v-if="large" ref="dialog" class="qb-diagram-dialog" aria-label="Diagram, enlarged" @close="large = false" @click.self="dialog?.close()">
       <button type="button" class="qb-diagram-close" @click="dialog?.close()">Close</button>
-      <div :class="props.class ?? 'mermaid'" tabindex="0" role="group" aria-label="Diagram" v-html="svg" />
+      <div :class="props.class ?? 'mermaid'" tabindex="0" role="group" aria-label="Diagram" v-html="svgLarge" />
     </dialog>
   </figure>
 </template>

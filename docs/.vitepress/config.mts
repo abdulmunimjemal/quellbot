@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, type DefaultTheme } from 'vitepress';
 import { withMermaid } from 'vitepress-plugin-mermaid';
 import { calloutContainers } from './callouts.ts';
+import { assertOwnDiagrams, assertReadableCode } from './checks.ts';
 
 const SITE = 'https://quellbot.dev/docs';
 const REPO = 'https://github.com/abdulmunimjemal/quellbot';
@@ -152,6 +153,9 @@ const READABLE_CODE: Record<string, Record<string, string>> = {
   },
 };
 
+/** Counted while the pages are written, see checks.ts. */
+let pagesWithDiagrams = 0;
+
 // https://vitepress.dev/reference/site-config
 export default withMermaid(
   defineConfig({
@@ -174,7 +178,12 @@ export default withMermaid(
     },
     // VitePress tells every page to fetch Mermaid ahead of time. Pages with a
     // diagram ask for it themselves.
-    transformHtml: (html) => html.replace(/<link rel="(?:modulepreload|prefetch)" href="[^"]*mermaid[^"]*">\s*/g, ''),
+    transformHtml: (html, id, { page }) => {
+      assertReadableCode(html, page);
+      if (html.includes('class="qb-diagram"')) pagesWithDiagrams++;
+      return html.replace(/<link rel="(?:modulepreload|prefetch)" href="[^"]*mermaid[^"]*">\s*/g, '');
+    },
+    buildEnd: () => assertOwnDiagrams(pagesWithDiagrams),
     // Follows the reader's system, like the home page.
     appearance: true,
 
