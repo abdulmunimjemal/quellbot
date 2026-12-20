@@ -19,9 +19,9 @@
   --qb-accent-line: color-mix(in srgb, var(--qb-accent) 30%, transparent);
   --qb-accent-glow: color-mix(in srgb, var(--qb-accent) 30%, transparent);
 
-  --qb-ok: #17735a;
-  --qb-ok-soft: rgba(23, 115, 90, 0.09);
-  --qb-ok-line: rgba(23, 115, 90, 0.28);
+  --qb-ok: #146850;
+  --qb-ok-soft: rgba(20, 104, 80, 0.09);
+  --qb-ok-line: rgba(20, 104, 80, 0.28);
   --qb-warn: #855c00;
   --qb-warn-soft: rgba(133, 92, 0, 0.09);
   --qb-warn-line: rgba(133, 92, 0, 0.28);
@@ -1040,7 +1040,7 @@ html:not(.dark) .vp-doc .qb-only-dark {
 
 /* Between a phone and a laptop the header has no room for every link. The docs
    home is still one click away, in the sidebar and in the footer of each page. */
-@media (min-width: 768px) and (max-width: 959px) {
+@media (min-width: 768px) and (max-width: 1151px) {
   .VPNavBarMenu .VPNavBarMenuLink:is([href='/'], [href='/docs/']) {
     display: none;
   }
