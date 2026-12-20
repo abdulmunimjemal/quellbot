@@ -890,7 +890,7 @@ body {
     font-size: 52px;
   }
   .VPHero .image-container {
-    width: 460px;
+    width: min(460px, calc(50vw - 160px));
     height: auto;
   }
 }
@@ -1040,7 +1040,7 @@ html:not(.dark) .vp-doc .qb-only-dark {
 
 /* Between a phone and a laptop the header has no room for every link. The docs
    home is still one click away, in the sidebar and in the footer of each page. */
-@media (min-width: 768px) and (max-width: 1151px) {
+@media (min-width: 768px) and (max-width: 959px) {
   .VPNavBarMenu .VPNavBarMenuLink:is([href='/'], [href='/docs/']) {
     display: none;
   }
