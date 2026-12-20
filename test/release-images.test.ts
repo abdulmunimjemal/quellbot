@@ -118,20 +118,19 @@ test('compose: the server image is built with the version passed in, or dev', ()
   const compose = parse(readFileSync(new URL('../docker-compose.yml', import.meta.url), 'utf8')) as {
     services: Record<string, { build?: { context?: string; args?: Record<string, string> } }>;
   };
-  assert.equal(compose.services['quellbot']!.build?.args?.['APP_VERSION'], `$${'{APP_VERSION:-dev}'}`);
-  assert.match(
-    readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8'),
-    /^ARG APP_VERSION=dev$/m,
-    'the Dockerfile takes that argument',
-  );
+  assert.equal(compose.services['quellbot']!.build?.args?.['APP_VERSION'], `\${APP_VERSION:-dev}`);
+  const dockerfile = readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8');
+  assert.match(dockerfile, /^ARG APP_VERSION=dev$/m, 'the Dockerfile takes that argument');
+  assert.match(dockerfile, /^ENV APP_VERSION=\$APP_VERSION$/m, 'and carries it into the running server');
 });
 
 test('compose: the command in its header reads the version from package.json', () => {
   // It uses sed, so a machine with only Docker can run it. sed prints nothing
-  // when the line looks different, so hold the two together here.
+  // when the line looks different, so hold the two together here. The script is
+  // a constant: the test must not run whatever the file says.
+  const script = 's/^  "version": "\\(.*\\)",$/\\1/p';
   const header = readFileSync(new URL('../docker-compose.yml', import.meta.url), 'utf8');
-  const command = /^# {3}VERSION="v\$\((sed .*package\.json)\)"$/m.exec(header)?.[1];
-  assert.ok(command, 'the header has the command');
-  const out = execFileSync('sh', ['-c', command], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
+  assert.ok(header.includes(`VERSION="v$(sed -n '${script}' package.json)"`), 'the header has the command');
+  const out = execFileSync('sed', ['-n', script, 'package.json'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
   assert.equal(out.trim(), PACKAGE_VERSION);
 });
