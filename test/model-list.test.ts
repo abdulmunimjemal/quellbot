@@ -114,6 +114,21 @@ test('live list: a failure is reported, shown as the built-in list, and not cach
   assert.deepEqual(await listModels({ account: 'nobody' }), { models: knownModels('claude'), source: 'builtin' });
 });
 
+test('live list: both credentials refused reports both, with the built-in list', async () => {
+  await withAnthropic(
+    (s) => ({ status: s === 'both-own' ? 401 : 403 }),
+    async (asked) => {
+      assert.deepEqual(await listModels({ account: 'both', own: key('both-own'), deployment: key('both-server') }), {
+        models: knownModels('claude'),
+        source: 'builtin',
+        account: { reason: 'rejected', status: 401 },
+        deployment: { reason: 'rejected', status: 403 },
+      });
+      assert.deepEqual(asked, ['both-own', 'both-server']);
+    },
+  );
+});
+
 test('live list: the console asks with the signed-in account, then the deployment', async () => {
   const tenant = new TenantStore('k');
   await tenant.ensureAccount('wired');
@@ -189,6 +204,14 @@ test('pickers: a list that is not live says so, and says when the credential was
     [{ models, source: 'builtin', account: rejected }, /Anthropic rejected your Claude credential \(401\)\. This is the built-in list\./],
     [{ models, source: 'builtin', deployment: rejected }, /Anthropic rejected the server&#39;s Claude credential \(401\)\./],
     [{ models, source: 'builtin', account: { reason: 'unavailable' } }, /Anthropic could not be reached\. This is the built-in list\./],
+    [
+      { models, source: 'builtin', account: rejected, deployment: rejected },
+      /rejected your Claude credential \(401\)\. This is the built-in/,
+    ],
+    [
+      { models, source: 'builtin', account: { reason: 'unavailable' }, deployment: rejected },
+      /rejected the server&#39;s Claude credential \(401\)/,
+    ],
     [{ models, source: 'builtin' }, /This is the built-in list\. Connect a Claude credential/],
     [
       { models, source: 'deployment', account: rejected },

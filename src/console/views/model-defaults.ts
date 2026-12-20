@@ -54,7 +54,8 @@ export function modelListNote(list: ModelList): string {
   if (list.source === 'account') return '';
   if (list.source === 'deployment') return refused ? `${why(refused, 'your')}, so this list comes from the server's credential.` : '';
   if (refused) return `${why(refused, 'your')}. This is the built-in list.`;
-  const p = list.account ?? list.deployment;
+  // A refused credential is the one someone can fix, so it is named first.
+  const p = list.deployment?.reason === 'rejected' ? list.deployment : (list.account ?? list.deployment);
   return p
     ? `${why(p, "the server's")}. This is the built-in list.`
     : 'This is the built-in list. Connect a Claude credential to load the live one.';
