@@ -272,3 +272,14 @@ test('redact: the history scan flags the same OpenAI key formats', () => {
   assert.equal(rule[1], OPENAI_KEY.source, 'and it matches what the logger redacts');
   for (const key of Object.values(fakeOpenAiKeys())) assert.match(key, new RegExp(rule[1]!));
 });
+
+test('the history scan also knows every Anthropic key type', () => {
+  const toml = readFileSync(new URL('../.gitleaks.toml', import.meta.url), 'utf8');
+  const rule = /id = "anthropic-api-key-any-type"[\s\S]*?regex = '''(.+?)'''/.exec(toml);
+  assert.ok(rule, '.gitleaks.toml has an Anthropic rule');
+  for (const type of ['oat01', 'api03', 'usr']) {
+    const key = ['sk', 'ant', type, FAKE_BODY].join('-');
+    assert.match(key, new RegExp(rule[1]!), type);
+    assert.match(key, ANTHROPIC_KEY, type);
+  }
+});
