@@ -25,7 +25,7 @@
 #                  on a name it does not know.
 #                  A one-off build can also override them:
 #                    docker build --build-arg CLAUDE_CODE_VERSION=x.y.z sandbox
-FROM node:22-slim@sha256:43ac6c60b8f89723f746e8a92ce91abd5017e627ce1ddfe4238355d3a30b772c
+FROM node:22-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
 
 ARG CLAUDE_CODE_VERSION=2.1.353
 ARG CODEX_VERSION=0.179.0
